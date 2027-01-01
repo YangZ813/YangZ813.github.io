@@ -58,8 +58,17 @@ git add . && git commit -m "新文章：巷口的桂花香" && git push
 | `summary` | 否 | 摘要，用于列表、搜索与分享描述；不填则自动截取正文开头 |
 | `slug` | 否 | 链接名，默认取文件名去掉 `YYYY-MM-DD-` 前缀 |
 | `draft` | 否 | `true` 时正常构建会被跳过，仅 `node src/build.mjs --drafts` 可见 |
+| `layout` | 否 | 填 `story` 时启用「交互长卷」版式（见下） |
 
 文件名建议用 `YYYY-MM-DD-slug.md`，例如 `posts/2027-01-02-guihua.md` → `/posts/guihua/`。
+
+### 交互长卷（`layout: story`）
+
+正文用 `<story>…</story>` 包住一段**原样输出**的 HTML / SVG / CSS / JS，构建时不做 Markdown 解析，可做整屏滚动的互动文章（参考 `posts/2027-01-01-yangnian.md`）：
+
+- front matter 里加一行 `layout: story`，页面会去掉侧栏目录与 760px 限宽，长卷铺满整屏；
+- `<story>` 里的样式请统一加 `.yg` 类前缀并写成 `.yg .xxx { … }`，避免影响站点其他页面；
+- 长卷内的文字不会进入搜索索引与 RSS 正文（RSS 只保留 `summary` 与原文链接），摘要请写在 `summary` 字段里。
 
 ## 常用命令
 

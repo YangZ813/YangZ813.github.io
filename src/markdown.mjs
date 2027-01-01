@@ -278,6 +278,19 @@ function parseBlocks(lines, ctx, opts) {
       continue;
     }
 
+    /* <story> … </story>：原样输出的 HTML / SVG 交互块（交互长卷），不参与 Markdown 解析 */
+    if (/^\s*<story(\s[^>]*)?>\s*$/i.test(line)) {
+      const buf = [];
+      i++;
+      while (i < lines.length && !/^\s*<\/story>\s*$/i.test(lines[i])) {
+        buf.push(lines[i]);
+        i++;
+      }
+      if (i < lines.length) i++;
+      out += buf.join('\n') + '\n';
+      continue;
+    }
+
     /* 标题 */
     const h = line.match(/^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$/);
     if (h) {

@@ -235,6 +235,7 @@ export function renderHome({ site, posts, page, totalPages, totalPosts, tagCount
 
 /* ---------------- 文章页 ---------------- */
 export function renderPost({ site, post, prev, next }) {
+  if (post.layout === 'story') return renderStory({ site, post, prev, next });
   const p = prev
     ? `<a class="post-nav-item post-nav-prev" href="${prev.url}"><span class="post-nav-label">← 上一篇</span><span class="post-nav-title">${esc(prev.title)}</span></a>`
     : '<span class="post-nav-empty" aria-hidden="true"></span>';
@@ -317,6 +318,67 @@ ${post.html}
     active: '',
     body,
     progress: true,
+  });
+}
+
+/* ---------------- 交互长卷（layout: story） ---------------- */
+/* 用于正文内嵌 SVG 互动长卷：去掉侧栏目录与正文限宽，让长卷铺满整屏 */
+function renderStory({ site, post, prev, next }) {
+  const p = prev
+    ? `<a class="post-nav-item post-nav-prev" href="${prev.url}"><span class="post-nav-label">← 上一篇</span><span class="post-nav-title">${esc(prev.title)}</span></a>`
+    : '<span class="post-nav-empty" aria-hidden="true"></span>';
+  const n = next
+    ? `<a class="post-nav-item post-nav-next" href="${next.url}"><span class="post-nav-label">下一篇 →</span><span class="post-nav-title">${esc(next.title)}</span></a>`
+    : '<span class="post-nav-empty" aria-hidden="true"></span>';
+
+  const jsonLd = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.summary || post.excerpt,
+    datePublished: post.date,
+    dateModified: post.date,
+    author: { '@type': 'Person', name: site.author.name },
+    publisher: { '@type': 'Organization', name: site.title },
+    mainEntityOfPage: site.url + post.url,
+    url: site.url + post.url,
+    keywords: post.tags.join(','),
+  }).replace(/</g, '\\u003c');
+
+  const body = `
+    <article class="story-page">
+      <header class="story-head">
+        <h1 class="sr-only">${esc(post.title)}</h1>
+        <p class="article-meta">
+          <time datetime="${post.date}">${formatDateCN(post.date)}</time>
+          <span class="meta-dot">·</span><span>互动长卷</span>
+        </p>
+      </header>
+      <div class="story-body" id="articleBody">
+${post.html}
+      </div>
+      <footer class="story-foot">
+        <div class="article-foot-tags">${tagLinks(post.tags)}</div>
+        <p class="article-copy">本文首发于「${esc(site.title)}」，转载请注明作者与出处。</p>
+      </footer>
+      <nav class="post-nav" aria-label="上一篇与下一篇">
+        ${p}
+        ${n}
+      </nav>
+    </article>`;
+
+  return layout(site, {
+    head: {
+      title: post.title,
+      description: post.summary || post.excerpt,
+      path: post.url,
+      type: 'article',
+      jsonLd,
+    },
+    active: '',
+    body,
+    progress: true,
+    bodyClass: 'page-story',
   });
 }
 

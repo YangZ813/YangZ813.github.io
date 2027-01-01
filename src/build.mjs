@@ -23,6 +23,7 @@ import {
 } from './templates.mjs';
 import {
   escapeXml,
+  escapeHtml,
   makeExcerpt,
   stripMarkdown,
   countWords,
@@ -148,6 +149,7 @@ function loadPosts() {
       date,
       tags,
       summary: data.summary ? String(data.summary) : '',
+      layout: data.layout ? String(data.layout) : '',
       draft: isDraft,
       body: body.replace(/^\n+/, ''),
     });
@@ -168,7 +170,9 @@ function loadPosts() {
   const postMap = makePostMap(metas);
   return metas.map((m) => {
     const { html, toc } = renderMarkdown(m.body, { posts: postMap });
-    const plain = stripMarkdown(m.body);
+    /* 交互长卷（layout: story）的正文是 HTML/SVG，不参与字数与纯文本抽取 */
+    const isStory = m.layout === 'story';
+    const plain = isStory ? m.summary : stripMarkdown(m.body);
     const words = countWords(plain);
     return {
       ...m,
@@ -177,7 +181,7 @@ function loadPosts() {
       plain,
       words,
       minutes: readingMinutes(plain),
-      excerpt: makeExcerpt(m.summary, m.body),
+      excerpt: isStory ? makeExcerpt(m.summary, '') : makeExcerpt(m.summary, m.body),
     };
   });
 }
@@ -322,7 +326,11 @@ function renderFeed(posts) {
       <guid isPermaLink="true">${escapeXml(site.url + p.url)}</guid>
       <pubDate>${toRfc822(p.date)}</pubDate>
       <description>${cdata(p.excerpt)}</description>
-      <content:encoded>${cdata(p.html)}</content:encoded>
+      <content:encoded>${cdata(
+        p.layout === 'story'
+          ? `<p>${escapeHtml(p.summary)}</p><p><a href="${escapeXml(site.url + p.url)}">打开互动长卷 →</a></p>`
+          : p.html
+      )}</content:encoded>
 ${p.tags.map((t) => `      <category>${escapeXml(t)}</category>`).join('\n')}
     </item>`
     )
