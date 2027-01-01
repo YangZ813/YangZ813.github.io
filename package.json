@@ -1,0 +1,12 @@
+{
+  "name": "danmo-liuhen",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "淡墨留痕 · 一个零依赖的中文静态文章发布站，部署于 GitHub Pages",
+  "scripts": {
+    "build": "node src/build.mjs",
+    "dev": "node src/build.mjs && node scripts/preview.mjs",
+    "new": "node scripts/new-post.mjs"
+  }
+}

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="一圈未合的墨痕">
+  <defs>
+    <radialGradient id="wash" cx="50%" cy="48%" r="55%">
+      <stop offset="0%" stop-color="#3a332b" stop-opacity=".16"/>
+      <stop offset="70%" stop-color="#3a332b" stop-opacity=".05"/>
+      <stop offset="100%" stop-color="#3a332b" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2.2"/>
+    </filter>
+  </defs>
+  <rect width="640" height="400" rx="18" fill="#f5f0e6"/>
+  <rect x="0.5" y="0.5" width="639" height="399" rx="18" fill="none" stroke="#cfc4b0" stroke-opacity=".6"/>
+  <circle cx="320" cy="196" r="150" fill="url(#wash)"/>
+  <g fill="none" stroke="#2a2521" stroke-linecap="round">
+    <path d="M320 66c74 0 134 58 134 130s-60 130-134 130S186 268 186 196 246 66 320 66" stroke-width="24" opacity=".82"/>
+    <path d="M322 84c66 2 118 52 118 112 0 62-52 112-118 112-64 0-116-48-118-108" stroke-width="13" opacity=".55" filter="url(#soft)"/>
+    <path d="M334 104c52 6 92 44 94 92 2 50-40 92-92 94" stroke-width="6" opacity=".38"/>
+  </g>
+  <g fill="#2a2521">
+    <circle cx="472" cy="118" r="7" opacity=".6"/>
+    <circle cx="500" cy="156" r="3.4" opacity=".45"/>
+    <circle cx="150" cy="286" r="5" opacity=".4"/>
+    <circle cx="174" cy="318" r="2.4" opacity=".32"/>
+    <circle cx="480" cy="304" r="2.2" opacity=".3"/>
+  </g>
+  <g transform="translate(540 300) rotate(3)">
+    <rect x="-24" y="-24" width="48" height="48" rx="6" fill="none" stroke="#a8412f" stroke-width="3"/>
+    <text x="0" y="7" text-anchor="middle" font-family="Songti SC, SimSun, serif" font-size="26" font-weight="700" fill="#a8412f">痕</text>
+  </g>
+</svg>
