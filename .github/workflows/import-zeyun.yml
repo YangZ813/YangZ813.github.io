@@ -1,0 +1,84 @@
+name: Import Zeyun Workbench showcase
+
+on:
+  push:
+    paths:
+      - '.github/workflows/import-zeyun.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: zeyun-showcase-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Download Zeyun Workbench bundle
+        run: |
+          curl -L --fail --retry 4 --retry-delay 3 -o /tmp/repo.zip "https://aka.doubaocdn.com/s/1eYePFecHN"
+          unzip -tq /tmp/repo.zip
+          rm -rf /tmp/repo && mkdir -p /tmp/repo
+          python3 -m zipfile -e /tmp/repo.zip /tmp/repo
+          test -f /tmp/repo/docs/index.html
+
+      - name: Add showcase files to blog public directory
+        run: |
+          rm -rf public/zeyun-workbench
+          mkdir -p public/zeyun-workbench
+          cp -a /tmp/repo/docs/. public/zeyun-workbench/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/zeyun-workbench
+          git commit -m "feat: add Zeyun Workbench project showcase" || echo "no changes"
+          git push origin HEAD:main
+
+      - name: Remove temporary import workflow
+        run: |
+          git rm -f .github/workflows/import-zeyun.yml
+          git commit -m "chore: remove temporary Zeyun showcase import workflow"
+          git push origin HEAD:main
+
+  build:
+    needs: import
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build site
+        run: node src/build.mjs
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
