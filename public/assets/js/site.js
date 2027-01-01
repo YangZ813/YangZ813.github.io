@@ -14,8 +14,8 @@
   var themeBtn = $('#themeToggle');
   function applyThemeLabel(t) {
     if (!themeBtn) return;
-    themeBtn.setAttribute('aria-label', t === 'dark' ? '切换到浅色模式' : '切换到深色模式');
-    themeBtn.title = t === 'dark' ? '切换到浅色模式' : '切换到深色模式';
+    themeBtn.setAttribute('aria-label', t === 'dark' ? '切换到明亮玻璃模式' : '切换到极光暗色模式');
+    themeBtn.title = t === 'dark' ? '切换到明亮玻璃模式' : '切换到极光暗色模式';
   }
   applyThemeLabel(root.dataset.theme || 'light');
   if (themeBtn) {
