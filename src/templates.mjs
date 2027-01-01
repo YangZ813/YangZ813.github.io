@@ -39,8 +39,8 @@ function renderHead(site, { title, description, path, type = 'website', image = 
   <meta name="description" content="${esc(desc)}">
   <meta name="keywords" content="${esc(site.keywords.join(','))}">
   <meta name="author" content="${esc(site.author.name)}">
-  <meta name="theme-color" content="#f3f6ff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#080b16" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f1e7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16130f" media="(prefers-color-scheme: dark)">
   <link rel="canonical" href="${esc(canonical)}">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="alternate" type="application/rss+xml" title="${esc(site.title)}" href="/feed.xml">
@@ -55,7 +55,7 @@ function renderHead(site, { title, description, path, type = 'website', image = 
   <meta name="twitter:title" content="${esc(fullTitle)}">
   <meta name="twitter:description" content="${esc(desc)}">
   <link rel="stylesheet" href="/assets/css/style.css">
-  <script>(function(){try{var t=localStorage.getItem('dm-theme');if(t!=='dark'&&t!=='light'){t='dark';}document.documentElement.dataset.theme=t;}catch(e){}})();</script>${jsonLd ? `\n  <script type="application/ld+json">${jsonLd}</script>` : ''}`;
+  <script>(function(){try{var t=localStorage.getItem('dm-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){}})();</script>${jsonLd ? `\n  <script type="application/ld+json">${jsonLd}</script>` : ''}`;
 }
 
 /* ---------------- 顶部导航 ---------------- */
@@ -117,80 +117,19 @@ function renderFooter(site) {
   </footer>`;
 }
 
-/* ---------------- 全局炫酷 UI（氛围层 / 工具坞 / 浮层） ---------------- */
-const FX_UI = `
-  <div class="fx-bg" id="fxBg" aria-hidden="true">
-    <div class="fx-aurora fx-a1"></div>
-    <div class="fx-aurora fx-a2"></div>
-    <div class="fx-aurora fx-a3"></div>
-    <div class="fx-aurora fx-a4"></div>
-    <div class="fx-grid"></div>
-    <div class="fx-noise"></div>
-    <div class="fx-cursor"></div>
-  </div>
-  <aside class="fx-dock" id="fxDock" aria-label="快捷工具">
-    <button class="fx-dock-btn" data-fx="cmd" type="button" title="命令面板 (Ctrl/⌘ K)" aria-label="打开命令面板">K</button>
-    <button class="fx-dock-btn" data-fx="share" type="button" title="分享当前页面" aria-label="分享当前页面">↗</button>
-    <button class="fx-dock-btn fx-emoji" data-react="🎉" type="button" title="来点彩带">🎉</button>
-    <button class="fx-dock-btn fx-emoji" data-react="❤️" type="button" title="点个喜欢">❤️</button>
-    <button class="fx-dock-btn" data-fx="random" type="button" title="随机漫游" aria-label="随机一篇文章">◈</button>
-    <button class="fx-dock-btn" data-fx="help" type="button" title="快捷键帮助 (?)" aria-label="快捷键帮助">?</button>
-  </aside>
-  <div class="fx-overlay" id="fxOverlay" hidden>
-    <div class="fx-panel fx-cmd" id="fxCmd" hidden>
-      <div class="fx-panel-head"><span class="fx-kbd">⌘ K</span><span>命令面板</span><button class="fx-close" data-fx="close" type="button" aria-label="关闭">✕</button></div>
-      <input class="fx-cmd-input" id="fxCmdInput" placeholder="搜索文章、跳到某一屏、切换主题…" autocomplete="off" spellcheck="false">
-      <div class="fx-cmd-list" id="fxCmdList"></div>
-      <div class="fx-panel-foot">↑↓ 选择 · Enter 执行 · Esc 关闭</div>
-    </div>
-    <div class="fx-panel fx-share" id="fxShare" hidden>
-      <div class="fx-panel-head"><span class="fx-kbd">↗</span><span>分享这一屏</span><button class="fx-close" data-fx="close" type="button" aria-label="关闭">✕</button></div>
-      <div class="fx-share-body">
-        <div class="fx-share-where" id="fxShareWhere">当前页面</div>
-        <input class="fx-share-link" id="fxShareLink" readonly aria-label="分享链接">
-        <div class="fx-share-actions">
-          <button class="fx-btn fx-btn--primary" id="fxCopyLink" type="button">复制链接</button>
-          <button class="fx-btn" id="fxCopyPage" type="button">复制本页链接</button>
-          <button class="fx-btn" id="fxNativeShare" type="button">系统分享</button>
-          <button class="fx-btn" id="fxMakeCard" type="button">生成分享卡片</button>
-        </div>
-        <p class="fx-share-note">链接里带着你现在看到的这一屏，对方打开会直接落到同一处；「本页链接」则不带位置。地址栏也会随滚动自动更新，直接复制地址栏同样有效。</p>
-        <div class="fx-card-wrap" id="fxCardWrap" hidden>
-          <img class="fx-card-img" id="fxCardImg" alt="分享卡片预览">
-          <br><button class="fx-btn" id="fxDownloadCard" type="button">保存卡片图片</button>
-        </div>
-      </div>
-    </div>
-    <div class="fx-panel fx-help" id="fxHelp" hidden>
-      <div class="fx-panel-head"><span class="fx-kbd">?</span><span>快捷键与玩法</span><button class="fx-close" data-fx="close" type="button" aria-label="关闭">✕</button></div>
-      <div class="fx-help-body">
-        <div class="fx-help-row"><span class="fx-kbd-sm">⌘ / Ctrl K</span><span>打开命令面板</span></div>
-        <div class="fx-help-row"><span class="fx-kbd-sm">J / K</span><span>长卷里下一屏 / 上一屏</span></div>
-        <div class="fx-help-row"><span class="fx-kbd-sm">S</span><span>分享当前这一屏</span></div>
-        <div class="fx-help-row"><span class="fx-kbd-sm">R</span><span>随机漫游一篇文章</span></div>
-        <div class="fx-help-row"><span class="fx-kbd-sm">/</span><span>搜索文章</span></div>
-        <div class="fx-help-row"><span class="fx-kbd-sm">?</span><span>打开这个帮助</span></div>
-        <div class="fx-help-row"><span class="fx-kbd-sm">↑↑↓↓←→</span><span>别问，试试看</span></div>
-      </div>
-    </div>
-  </div>
-  <div class="fx-toast" id="fxToast" role="status" aria-live="polite"></div>`;
-
 /* ---------------- 文档骨架 ---------------- */
 function layout(site, { head, active = '', body, scripts = '', progress = false, bodyClass = '' }) {
   return `<!DOCTYPE html>
-<html lang="${site.lang}" data-theme="dark">
+<html lang="${site.lang}" data-theme="light">
 <head>${renderHead(site, head)}
 </head>
 <body${bodyClass ? ` class="${bodyClass}"` : ''}>
-  ${FX_UI}
   ${progress ? '<div class="progress" id="progress" aria-hidden="true"></div>' : ''}${renderHeader(site, active)}
   <main id="main" class="site-main">
 ${body}
   </main>${renderFooter(site)}
   <button class="to-top" id="toTop" type="button" aria-label="回到顶部" title="回到顶部">${ICON.up}</button>${scripts ? `\n  ${scripts}` : ''}
   <script src="/assets/js/site.js" defer></script>
-  <script src="/assets/js/fx.js" defer></script>
 </body>
 </html>
 `;
